@@ -851,8 +851,11 @@ main.home {
     padding: 72px 0;
   }
 
+  /* altura mínima, não fixa: com os links quebrando em duas linhas, a altura fixa fazia o
+     "Perguntas" invadir o título */
   .home-nav {
-    height: 72px;
+    height: auto;
+    min-height: 72px;
   }
 
   .home-nav__logo {
@@ -1038,4 +1041,15 @@ main.home {
   .home-hero__photo {
     display: none;
   }
+}
+
+/* Botão de acessibilidade no topo da home (06/12/2026), antes do "Entrar". */
+@media (max-width: 1000px) {
+  .home-nav__a11y {
+    margin-left: auto;
+  }
+}
+
+html[data-contraste="alto"] .home {
+  --home-on-brown-dim: var(--home-on-brown);
 }

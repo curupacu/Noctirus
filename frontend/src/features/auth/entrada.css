@@ -540,3 +540,8 @@ main.entrada {
   margin-bottom: 2px;
   color: var(--text);
 }
+
+/* Botão de acessibilidade no topo do login e do cadastro (06/12/2026). */
+.entrada__a11y {
+  margin-left: auto;
+}

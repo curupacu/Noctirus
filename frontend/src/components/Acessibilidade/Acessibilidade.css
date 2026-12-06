@@ -1,0 +1,288 @@
+/* Linhas e controles de acessibilidade (saíram das Configurações em 06/12/2026 para valer
+   também no painel aberto pela home, login e cadastro, antes de entrar na conta). */
+.config__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid #f1e9dc;
+}
+
+.config__linha--coluna {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.config__linha-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.config__linha-texto label,
+.config__linha-texto strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.config__linha-texto p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.config__linha .button {
+  flex-shrink: 0;
+}
+
+/* Tamanho do texto: três cartões com "Aa" crescendo, em vez de abas arredondadas. */
+.config__tamanhos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.config__tamanho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 84px;
+  padding: var(--space-sm);
+  border: 1.5px solid #e4d6c2;
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+  color: var(--brown);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.config__tamanho span {
+  font-family: var(--font-serif);
+  line-height: 1.1;
+}
+
+.config__tamanho--normal span {
+  font-size: 22px;
+}
+
+.config__tamanho--grande span {
+  font-size: 28px;
+}
+
+.config__tamanho--maior span {
+  font-size: 34px;
+}
+
+.config__tamanho:hover {
+  border-color: var(--brown);
+}
+
+.config__tamanho--ativo,
+.config__tamanho--ativo:hover {
+  background: var(--brown);
+  border-color: var(--brown);
+  color: #fffdf8;
+}
+
+.config__tamanho:focus-visible,
+.config__chave:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+/* Chave liga/desliga. */
+.config__chave {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: #e4d6c2;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.config__chave-bolinha {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 1px 3px rgba(59, 40, 28, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.config__chave--ligada {
+  background: var(--brown);
+}
+
+.config__chave--ligada .config__chave-bolinha {
+  transform: translateX(22px);
+}
+
+@media (max-width: 640px) {
+  .config__linha:not(.config__linha--coluna) {
+    flex-wrap: wrap;
+  }
+
+  .config__linha:not(.config__linha--coluna) .config__linha-texto {
+    flex: 1 1 200px;
+  }
+}
+
+/* Botão "Acessibilidade" das telas de antes do login (home, login, cadastro). */
+.botao-a11y {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sharp, 6px);
+  background: transparent;
+  font: 600 14px/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.botao-a11y svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.botao-a11y--escuro {
+  color: #f6eedf;
+}
+
+.botao-a11y--escuro:hover {
+  background: rgba(246, 238, 223, 0.12);
+}
+
+.botao-a11y--claro {
+  color: var(--brown);
+}
+
+.botao-a11y--claro:hover {
+  background: rgba(107, 74, 50, 0.08);
+}
+
+.botao-a11y:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .botao-a11y {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .botao-a11y__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Painel que abre pelo botão: <dialog> nativo com o cartão creme. */
+.painel-a11y {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background: #fffdf8;
+  color: var(--color-text);
+  box-shadow: 0 24px 60px rgba(38, 28, 20, 0.35);
+}
+
+.painel-a11y::backdrop {
+  background: rgba(38, 28, 20, 0.55);
+}
+
+.painel-a11y__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md, 16px);
+  padding: 24px;
+}
+
+.painel-a11y__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.painel-a11y__titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.painel-a11y__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--brown);
+  color: #f6eedf;
+}
+
+.painel-a11y__icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.painel-a11y__fechar {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--brown);
+  cursor: pointer;
+}
+
+.painel-a11y__fechar:hover {
+  background: #f1e9dc;
+}
+
+.painel-a11y__fechar:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.painel-a11y__fechar svg {
+  width: 22px;
+  height: 22px;
+}
+
+.painel-a11y__nota {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-muted);
+}

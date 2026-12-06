@@ -12,18 +12,13 @@ import {
   registrarAparelho,
   suportaAvisos,
 } from "../../lib/avisosCelular";
-import { redefinirAcessibilidade, salvarPreferencia, usePreferencias } from "../../lib/preferencias";
+import { salvarPreferencia, usePreferencias } from "../../lib/preferencias";
+import { OpcoesAcessibilidade } from "../../components/Acessibilidade/Acessibilidade";
 import { usePwaInstall } from "../../lib/usePwaInstall";
 import { useTitulo } from "../../lib/useTitulo";
 import { useAuth } from "../auth/AuthContext";
 import "../../components/AvisosCelular/AvisosCelular.css";
 import "./ConfiguracoesPage.css";
-
-const TAMANHOS = [
-  { valor: "normal", label: "Normal" },
-  { valor: "grande", label: "Grande" },
-  { valor: "maior", label: "Maior" },
-];
 
 // Ícones no mesmo traço dos atalhos do advogado.
 const ICONES = {
@@ -51,27 +46,6 @@ function Titulo({ id, icone, children }) {
       </span>
       {children}
     </h2>
-  );
-}
-
-function Chave({ id, ligada, onMudar, titulo, texto }) {
-  return (
-    <div className="config__linha">
-      <div className="config__linha-texto">
-        <label htmlFor={id}>{titulo}</label>
-        <p>{texto}</p>
-      </div>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={ligada}
-        className={`config__chave${ligada ? " config__chave--ligada" : ""}`}
-        onClick={() => onMudar(!ligada)}
-      >
-        <span className="config__chave-bolinha" />
-      </button>
-    </div>
   );
 }
 
@@ -278,8 +252,6 @@ export function ConfiguracoesPage() {
   useTitulo("Configurações");
   const { role, logout } = useAuth();
   const navigate = useNavigate();
-  const prefs = usePreferencias();
-  const temVoz = typeof window !== "undefined" && "speechSynthesis" in window;
 
   async function sair() {
     await logout();
@@ -296,71 +268,7 @@ export function ConfiguracoesPage() {
       <section className="card config__secao" id="acessibilidade" aria-labelledby="config-acessibilidade">
         <Titulo id="config-acessibilidade" icone="acessibilidade">Acessibilidade</Titulo>
 
-        <div className="config__linha config__linha--coluna">
-          <div className="config__linha-texto">
-            <strong id="config-texto">Tamanho do texto</strong>
-            <p>Deixa as letras e os botões do site inteiro maiores.</p>
-          </div>
-          <div className="config__tamanhos" role="radiogroup" aria-labelledby="config-texto">
-            {TAMANHOS.map(({ valor, label }) => (
-              <button
-                key={valor}
-                type="button"
-                role="radio"
-                aria-checked={prefs.texto === valor}
-                className={`config__tamanho config__tamanho--${valor}${prefs.texto === valor ? " config__tamanho--ativo" : ""}`}
-                onClick={() => salvarPreferencia("texto", valor)}
-              >
-                <span aria-hidden="true">Aa</span>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Chave
-          id="config-movimento"
-          ligada={prefs.movimento === "reduzido"}
-          onMudar={(ligada) => salvarPreferencia("movimento", ligada ? "reduzido" : "normal")}
-          titulo="Reduzir animações"
-          texto="Tira as transições, os efeitos de entrada e a coruja animada."
-        />
-
-        <Chave
-          id="config-negrito"
-          ligada={prefs.negrito}
-          onMudar={(ligada) => salvarPreferencia("negrito", ligada)}
-          titulo="Texto em negrito"
-          texto="Deixa os textos mais grossos, mais fáceis de ler."
-        />
-
-        <Chave
-          id="config-contraste"
-          ligada={prefs.contraste}
-          onMudar={(ligada) => salvarPreferencia("contraste", ligada)}
-          titulo="Contraste reforçado"
-          texto="Escurece os textos mais claros e as bordas."
-        />
-
-        {temVoz && (
-          <Chave
-            id="config-ouvir"
-            ligada={prefs.ouvir}
-            onMudar={(ligada) => salvarPreferencia("ouvir", ligada)}
-            titulo="Ouvir os textos"
-            texto="Mostra um botão para ouvir em voz alta o resultado da triagem e o perfil dos advogados."
-          />
-        )}
-
-        <div className="config__linha">
-          <div className="config__linha-texto">
-            <strong>Voltar ao padrão</strong>
-            <p>Desfaz todos os ajustes de acessibilidade.</p>
-          </div>
-          <Button variant="secondary" onClick={redefinirAcessibilidade}>
-            Redefinir
-          </Button>
-        </div>
+        <OpcoesAcessibilidade />
       </section>
 
       {role !== "admin" && <SecaoAvisos />}

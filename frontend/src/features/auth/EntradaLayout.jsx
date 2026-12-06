@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { BotaoAcessibilidade } from "../../components/Acessibilidade/Acessibilidade";
 import { LinhasFundo } from "../../components/LinhasFundo/LinhasFundo";
 import { Logo } from "../../components/Logo/Logo";
 import "./entrada.css";
@@ -55,6 +56,7 @@ export function EntradaLayout({ voltar = "/", rotuloVoltar = "Voltar", progresso
               <span style={{ width: `${Math.round(progresso * 100)}%` }} />
             </div>
           )}
+          <BotaoAcessibilidade tom="claro" className="entrada__a11y" />
         </div>
         {children}
       </div>

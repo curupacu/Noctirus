@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { BotaoAcessibilidade } from "../components/Acessibilidade/Acessibilidade";
 import { LinhasFundo } from "../components/LinhasFundo/LinhasFundo";
 import { Logo } from "../components/Logo/Logo";
 import { useAuth } from "../features/auth/AuthContext";
@@ -286,6 +287,7 @@ export function HomePage() {
               <a href="#sobre">Sobre</a>
               <a href="#perguntas">Perguntas</a>
             </div>
+            <BotaoAcessibilidade tom="escuro" className="home-nav__a11y" />
             {user ? (
               <Link to={rotaInicial(role)} className="home-btn home-btn--gold home-btn--sm">
                 Meu painel
