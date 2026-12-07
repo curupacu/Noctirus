@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LinhasFundo } from "../../components/LinhasFundo/LinhasFundo";
 import { Logo } from "../../components/Logo/Logo";
-import { useT } from "../../lib/idioma";
 import "./entrada.css";
 
 function SetaVoltar() {
@@ -17,30 +16,30 @@ function SetaVoltar() {
 // caminho (vira link) ou uma função (vira botão — usado entre as etapas do cadastro);
 // `progresso` (0 a 1) mostra a barra do topo do cadastro.
 export function EntradaLayout({ voltar = "/", rotuloVoltar = "Voltar", progresso = null, children }) {
-  const t = useT();
   return (
     <main className="entrada">
       <aside className="entrada__painel" aria-hidden="true">
         <LinhasFundo />
         <Logo className="entrada__painel-logo" />
         <div>
-          <p className="entrada__painel-frase">{t("Encontre o advogado certo para o seu caso.")}</p>
+          <p className="entrada__painel-frase">Encontre o advogado certo para o seu caso.</p>
           <span className="entrada__painel-risco" />
           <p className="entrada__painel-texto">
-            {t("Conte o que aconteceu com suas palavras. A gente identifica a área do caso e mostra quem atende esse assunto perto de você.")}
+            Conte o que aconteceu com suas palavras. A gente identifica a área do caso e mostra
+            quem atende esse assunto perto de você.
           </p>
         </div>
-        <span className="entrada__painel-rodape">{t("A Nocturis não presta serviços jurídicos.")}</span>
+        <span className="entrada__painel-rodape">A Nocturis não presta serviços jurídicos.</span>
       </aside>
 
       <div className="entrada__coluna">
         <div className="entrada__topo">
           {typeof voltar === "function" ? (
-            <button type="button" className="entrada__voltar" onClick={voltar} aria-label={t(rotuloVoltar)}>
+            <button type="button" className="entrada__voltar" onClick={voltar} aria-label={rotuloVoltar}>
               <SetaVoltar />
             </button>
           ) : (
-            <Link to={voltar} className="entrada__voltar" aria-label={t(rotuloVoltar)}>
+            <Link to={voltar} className="entrada__voltar" aria-label={rotuloVoltar}>
               <SetaVoltar />
             </Link>
           )}
@@ -48,7 +47,7 @@ export function EntradaLayout({ voltar = "/", rotuloVoltar = "Voltar", progresso
             <div
               className="entrada__progresso"
               role="progressbar"
-              aria-label={t("Progresso do cadastro")}
+              aria-label="Progresso do cadastro"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progresso * 100)}
@@ -79,7 +78,6 @@ function Olho({ aberto }) {
 
 // Senha com o olho de mostrar/esconder (como na referência).
 export function CampoSenha({ label, id, ...props }) {
-  const t = useT();
   const [visivel, setVisivel] = useState(false);
   return (
     <div className="input-group campo-senha">
@@ -91,7 +89,7 @@ export function CampoSenha({ label, id, ...props }) {
         type="button"
         className="campo-senha__olho"
         onClick={() => setVisivel((v) => !v)}
-        aria-label={t(visivel ? "Esconder senha" : "Mostrar senha")}
+        aria-label={visivel ? "Esconder senha" : "Mostrar senha"}
         aria-pressed={visivel}
       >
         <Olho aberto={visivel} />

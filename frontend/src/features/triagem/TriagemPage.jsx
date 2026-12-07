@@ -6,7 +6,6 @@ import { ChoiceCard } from "../../components/ChoiceCard/ChoiceCard";
 import { Loading } from "../../components/Loading/Loading";
 import { api } from "../../lib/api";
 import { AREAS } from "../../lib/areas";
-import { useT } from "../../lib/idioma";
 import { useTitulo } from "../../lib/useTitulo";
 import "../auth/entrada.css";
 import "./TriagemPage.css";
@@ -28,7 +27,6 @@ function SetaVoltar() {
 }
 
 function TelaAnalisando() {
-  const t = useT();
   const [indice, setIndice] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setIndice((i) => Math.min(i + 1, FRASES_ANALISE.length - 1)), 1600);
@@ -38,8 +36,8 @@ function TelaAnalisando() {
     <div className="triagem-analisando" role="status" aria-live="polite">
       <div className="triagem-analisando__cartao">
         <Loading />
-        <h2>{t("Montando seu resultado")}</h2>
-        <p>{t(FRASES_ANALISE[indice])}</p>
+        <h2>Montando seu resultado</h2>
+        <p>{FRASES_ANALISE[indice]}</p>
       </div>
     </div>
   );
@@ -52,7 +50,6 @@ function TelaAnalisando() {
 // etapa 2 = POST /triagem/classificar com o que o cliente confirmou (RF007).
 export function TriagemPage() {
   useTitulo("Nova triagem");
-  const t = useT();
   const navigate = useNavigate();
   const [perguntas, setPerguntas] = useState(null);
   const [passo, setPasso] = useState(0);
@@ -103,7 +100,7 @@ export function TriagemPage() {
       }
       irPara(passo + 1);
     } catch (err) {
-      setErro(err.message || t("Não foi possível continuar agora. Tente de novo."));
+      setErro(err.message || "Não foi possível continuar agora. Tente de novo.");
     } finally {
       setIdentificando(false);
     }
@@ -124,7 +121,7 @@ export function TriagemPage() {
       });
       navigate(`/triagem/${resultado.id}`, { state: { resultado } });
     } catch (err) {
-      setErro(err.message || t("Não foi possível montar o resultado agora. Tente de novo."));
+      setErro(err.message || "Não foi possível montar o resultado agora. Tente de novo.");
       setAnalisando(false);
     }
   }
@@ -163,13 +160,13 @@ export function TriagemPage() {
   return (
     <main className="triagem">
       <div className="triagem__topo">
-        <button type="button" className="triagem__voltar" onClick={voltar} aria-label={t("Voltar")} disabled={ocupado}>
+        <button type="button" className="triagem__voltar" onClick={voltar} aria-label="Voltar" disabled={ocupado}>
           <SetaVoltar />
         </button>
         <div
           className="triagem__progresso"
           role="progressbar"
-          aria-label={t("Progresso da triagem")}
+          aria-label="Progresso da triagem"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progresso}
@@ -184,45 +181,46 @@ export function TriagemPage() {
       <form className="triagem__passo" key={passo} onSubmit={avancar}>
         {tela.tipo === "pergunta" && (
           <>
-            <span className="triagem__etiqueta">{t("Sobre o seu caso")}</span>
+            <span className="triagem__etiqueta">Sobre o seu caso</span>
             <label className="triagem__pergunta" htmlFor={`p-${tela.p.id}`}>
-              {t(tela.p.pergunta)}
+              {tela.p.pergunta}
             </label>
             {passo === 0 && (
               <p className="triagem__dica">
-                {t("Não precisa saber nada de Direito. Escreva do seu jeito, como contaria para um amigo. Não coloque nome, CPF, endereço ou telefone: o texto é analisado por um serviço de IA.")}
+                Não precisa saber nada de Direito. Escreva do seu jeito, como contaria para um amigo.
+                Não coloque nome, CPF, endereço ou telefone: o texto é analisado por um serviço de IA.
               </p>
             )}
             <textarea
               id={`p-${tela.p.id}`}
               className="input triagem__campo"
               rows={tela.p.maximo > 500 ? 7 : 2}
-              placeholder={t(tela.p.ajuda)}
+              placeholder={tela.p.ajuda}
               value={valor}
               maxLength={tela.p.maximo}
               onChange={(e) => setEtapa1((atual) => ({ ...atual, [tela.p.id]: e.target.value }))}
               autoFocus
             />
             <p className="triagem__contador" aria-live="polite">
-              {valor.trim().length > 0 && falta > 0 ? `${t("Escreva mais um pouco (faltam")} ${falta} ${t("caracteres)")}` : " "}
+              {valor.trim().length > 0 && falta > 0 ? `Escreva mais um pouco (faltam ${falta} caracteres)` : " "}
             </p>
           </>
         )}
 
         {tela.tipo === "area" && (
           <>
-            <span className="triagem__etiqueta">{t("Área do seu caso")}</span>
+            <span className="triagem__etiqueta">Área do seu caso</span>
             <h1 className="triagem__pergunta">
               {areaSugerida && areaSugerida !== "indefinido"
-                ? t(`Pelo que você contou, é um caso ${
+                ? `Pelo que você contou, é um caso ${
                     { civel: "cível", trabalhista: "trabalhista" }[areaSugerida]
-                  }.`)
-                : t("Seu problema é mais parecido com qual destes?")}
+                  }.`
+                : "Seu problema é mais parecido com qual destes?"}
             </h1>
             <p className="triagem__dica">
               {areaSugerida && areaSugerida !== "indefinido"
-                ? t("Se não fizer sentido para você, é só escolher outra opção.")
-                : t("Não deu para ter certeza só com o que você contou. Escolha a que chega mais perto.")}
+                ? "Se não fizer sentido para você, é só escolher outra opção."
+                : "Não deu para ter certeza só com o que você contou. Escolha a que chega mais perto."}
             </p>
             <div className="choice-grid">
               {Object.entries(AREAS).map(([valorArea, { label, descricao }]) => (
@@ -230,8 +228,8 @@ export function TriagemPage() {
                   key={valorArea}
                   type="radio"
                   name="area"
-                  label={t(label)}
-                  description={t(descricao)}
+                  label={label}
+                  description={descricao}
                   checked={area === valorArea}
                   onChange={() => trocarArea(valorArea)}
                 />
@@ -242,14 +240,14 @@ export function TriagemPage() {
 
         {tela.tipo === "assuntos" && (
           <>
-            <span className="triagem__etiqueta">{t(AREAS[area]?.label)}</span>
+            <span className="triagem__etiqueta">{AREAS[area]?.label}</span>
             <h1 className="triagem__pergunta">
-              {t(sugeridas.length > 0 ? "Confere se é isso:" : "Qual destes assuntos é o seu caso?")}
+              {sugeridas.length > 0 ? "Confere se é isso:" : "Qual destes assuntos é o seu caso?"}
             </h1>
             <p className="triagem__dica">
               {sugeridas.length > 0
-                ? t("Já marcamos o que entendemos do que você contou. Desmarque o que não for, ou marque mais.")
-                : t("Marque um ou mais. Isso ajuda a achar quem atende exatamente o seu caso.")}
+                ? "Já marcamos o que entendemos do que você contou. Desmarque o que não for, ou marque mais."
+                : "Marque um ou mais. Isso ajuda a achar quem atende exatamente o seu caso."}
             </p>
             <ul className="chips">
               {chips.map((c) => (
@@ -260,21 +258,21 @@ export function TriagemPage() {
                     aria-pressed={assuntos.includes(c.valor)}
                     onClick={() => alternarAssunto(c.valor)}
                   >
-                    {t(c.label)}
+                    {c.label}
                   </button>
                 </li>
               ))}
             </ul>
 
             <label className="triagem__subpergunta" htmlFor="detalhes">
-              {t(perguntas.etapa2[area]?.[0]?.pergunta || "Quer acrescentar algo?")} <span>{t("(opcional)")}</span>
+              {perguntas.etapa2[area]?.[0]?.pergunta || "Quer acrescentar algo?"} <span>(opcional)</span>
             </label>
             <textarea
               id="detalhes"
               className="input triagem__campo"
               rows={3}
               maxLength={1000}
-              placeholder={t(perguntas.etapa2[area]?.[0]?.ajuda)}
+              placeholder={perguntas.etapa2[area]?.[0]?.ajuda}
               value={detalhes}
               onChange={(e) => setDetalhes(e.target.value)}
             />
@@ -289,7 +287,7 @@ export function TriagemPage() {
 
         <div className="triagem__acoes">
           <Button type="submit" disabled={!podeSeguir || ocupado}>
-            {t(identificando ? "Entendendo seu caso..." : ultima ? "Ver advogados" : erro ? "Tentar de novo" : "Continuar")}
+            {identificando ? "Entendendo seu caso..." : ultima ? "Ver advogados" : erro ? "Tentar de novo" : "Continuar"}
           </Button>
         </div>
       </form>

@@ -12,7 +12,6 @@ const PADRAO = {
   negrito: false, // texto corrido em negrito
   contraste: false, // textos claros e bordas mais escuros
   avisosDesligados: false, // a pessoa desligou os avisos no celular por aqui
-  idioma: "pt", // pt | en | es (07/12/2026): troca os textos das telas principais
 };
 
 function ler() {
@@ -32,7 +31,6 @@ export function aplicarPreferencias(prefs = atuais) {
   raiz.dataset.movimento = prefs.movimento;
   raiz.dataset.negrito = prefs.negrito ? "sim" : "nao";
   raiz.dataset.contraste = prefs.contraste ? "alto" : "normal";
-  raiz.lang = { en: "en", es: "es" }[prefs.idioma] || "pt-BR";
 }
 
 export function lerPreferencias() {

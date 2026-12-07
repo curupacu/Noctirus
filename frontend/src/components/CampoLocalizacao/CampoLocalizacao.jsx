@@ -1,14 +1,12 @@
-import { useT } from "../../lib/idioma";
 import { UFS } from "../../lib/localizacao";
 import { Input } from "../Input/Input";
 
 // Cidade + UF lado a lado, usado no cadastro e na edição de perfil de cliente e advogado.
 export function CampoLocalizacao({ cidade, uf, onCidade, onUf, required = false }) {
-  const t = useT();
   return (
     <div className="row">
       <Input
-        label={t("Cidade")}
+        label="Cidade"
         id="cidade"
         value={cidade}
         onChange={(e) => onCidade(e.target.value)}

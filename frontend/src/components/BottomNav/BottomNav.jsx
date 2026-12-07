@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../features/auth/AuthContext";
 import { rotaInicial } from "../../features/auth/rotaInicial";
-import { useT } from "../../lib/idioma";
 import { TELAS_VITRINE } from "../../lib/telasVitrine";
 import "./BottomNav.css";
 
@@ -54,7 +53,6 @@ export function itensNavegacao(role) {
 export function BottomNav() {
   const { user, role, loading } = useAuth();
   const location = useLocation();
-  const t = useT();
 
   // Mesma lista do Header — sem isso, um usuário já logado que visita "/", "/login" ou
   // "/cadastro" (ex.: digitando a URL de novo) via um BottomNav fixed cobrindo o formulário
@@ -66,7 +64,7 @@ export function BottomNav() {
   return (
     <>
       <div className="bottom-nav-spacer" aria-hidden="true" />
-      <nav className="bottom-nav" aria-label={t("Menu principal")}>
+      <nav className="bottom-nav">
         {itens.map(({ to, label, Icon, end }) => (
           <NavLink
             key={to}
@@ -77,7 +75,7 @@ export function BottomNav() {
             <span className="bottom-nav__icon-wrap">
               <Icon />
             </span>
-            <span>{t(label)}</span>
+            <span>{label}</span>
           </NavLink>
         ))}
       </nav>

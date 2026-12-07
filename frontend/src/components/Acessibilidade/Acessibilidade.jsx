@@ -1,15 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useT } from "../../lib/idioma";
 import { redefinirAcessibilidade, salvarPreferencia, usePreferencias } from "../../lib/preferencias";
 import { Button } from "../Button/Button";
 import "./Acessibilidade.css";
-
-// Nome de cada idioma escrito nele mesmo, para quem não lê português achar o seu.
-const IDIOMAS = [
-  { valor: "pt", label: "Português" },
-  { valor: "en", label: "English" },
-  { valor: "es", label: "Español" },
-];
 
 const TAMANHOS = [
   { valor: "normal", label: "Normal" },
@@ -26,12 +18,11 @@ export function IconeAcessibilidade() {
 }
 
 export function Chave({ id, ligada, onMudar, titulo, texto }) {
-  const t = useT();
   return (
     <div className="config__linha">
       <div className="config__linha-texto">
-        <label htmlFor={id}>{t(titulo)}</label>
-        <p>{t(texto)}</p>
+        <label htmlFor={id}>{titulo}</label>
+        <p>{texto}</p>
       </div>
       <button
         id={id}
@@ -48,42 +39,18 @@ export function Chave({ id, ligada, onMudar, titulo, texto }) {
 }
 
 // As opções de acessibilidade. Usadas nas Configurações e no painel que abre pelo botão
-// da home, do login e do cadastro (06/12/2026), para quem ainda não entrou na conta.
+// da home e do topo das telas internas (07/12/2026).
 // `prefixo` separa os ids quando as duas versões existem na mesma página.
 export function OpcoesAcessibilidade({ prefixo = "config" }) {
   const prefs = usePreferencias();
-  const t = useT();
   const temVoz = typeof window !== "undefined" && "speechSynthesis" in window;
 
   return (
     <>
       <div className="config__linha config__linha--coluna">
         <div className="config__linha-texto">
-          <strong id={`${prefixo}-idioma`}>{t("Idioma")}</strong>
-          <p>{t("Troca o idioma da página inicial, da entrada, dos menus e da triagem.")}</p>
-        </div>
-        <div className="config__tamanhos" role="radiogroup" aria-labelledby={`${prefixo}-idioma`}>
-          {IDIOMAS.map(({ valor, label }) => (
-            <button
-              key={valor}
-              type="button"
-              role="radio"
-              lang={valor === "pt" ? "pt-BR" : valor}
-              aria-checked={prefs.idioma === valor}
-              className={`config__tamanho config__idioma${prefs.idioma === valor ? " config__tamanho--ativo" : ""}`}
-              onClick={() => salvarPreferencia("idioma", valor)}
-            >
-              <span aria-hidden="true">{valor.toUpperCase()}</span>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="config__linha config__linha--coluna">
-        <div className="config__linha-texto">
-          <strong id={`${prefixo}-texto`}>{t("Tamanho do texto")}</strong>
-          <p>{t("Deixa as letras e os botões do site inteiro maiores.")}</p>
+          <strong id={`${prefixo}-texto`}>Tamanho do texto</strong>
+          <p>Deixa as letras e os botões do site inteiro maiores.</p>
         </div>
         <div className="config__tamanhos" role="radiogroup" aria-labelledby={`${prefixo}-texto`}>
           {TAMANHOS.map(({ valor, label }) => (
@@ -96,7 +63,7 @@ export function OpcoesAcessibilidade({ prefixo = "config" }) {
               onClick={() => salvarPreferencia("texto", valor)}
             >
               <span aria-hidden="true">Aa</span>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
@@ -138,23 +105,22 @@ export function OpcoesAcessibilidade({ prefixo = "config" }) {
 
       <div className="config__linha">
         <div className="config__linha-texto">
-          <strong>{t("Voltar ao padrão")}</strong>
-          <p>{t("Desfaz todos os ajustes de acessibilidade.")}</p>
+          <strong>Voltar ao padrão</strong>
+          <p>Desfaz todos os ajustes de acessibilidade.</p>
         </div>
         <Button variant="secondary" onClick={redefinirAcessibilidade}>
-          {t("Redefinir")}
+          Redefinir
         </Button>
       </div>
     </>
   );
 }
 
-// Botão "Acessibilidade" das telas de antes do login. Abre um <dialog> nativo, que já
+// Botão "Acessibilidade" da home e do cabeçalho. Abre um <dialog> nativo, que já
 // prende o foco dentro dele e fecha com Esc. `tom` = "escuro" (sobre o marrom da home)
-// ou "claro" (sobre o creme do login e do cadastro).
+// ou "claro" (sobre fundo creme).
 export function BotaoAcessibilidade({ tom = "claro", className = "" }) {
   const dialogo = useRef(null);
-  const t = useT();
 
   useEffect(() => {
     const el = dialogo.current;
@@ -176,7 +142,7 @@ export function BotaoAcessibilidade({ tom = "claro", className = "" }) {
         aria-haspopup="dialog"
       >
         <IconeAcessibilidade />
-        <span className="botao-a11y__texto">{t("Acessibilidade")}</span>
+        <span className="botao-a11y__texto">Acessibilidade</span>
       </button>
 
       <dialog ref={dialogo} className="painel-a11y" aria-labelledby="painel-a11y-titulo">
@@ -186,20 +152,20 @@ export function BotaoAcessibilidade({ tom = "claro", className = "" }) {
               <span className="painel-a11y__icone">
                 <IconeAcessibilidade />
               </span>
-              {t("Acessibilidade")}
+              Acessibilidade
             </h2>
             <button
               type="button"
               className="painel-a11y__fechar"
               onClick={() => dialogo.current?.close()}
-              aria-label={t("Fechar")}
+              aria-label="Fechar"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
           </div>
-          <p className="painel-a11y__nota">{t("Os ajustes valem para o site inteiro e ficam salvos neste aparelho.")}</p>
+          <p className="painel-a11y__nota">Os ajustes valem para o site inteiro e ficam salvos neste aparelho.</p>
           <OpcoesAcessibilidade prefixo="painel-a11y" />
         </div>
       </dialog>
