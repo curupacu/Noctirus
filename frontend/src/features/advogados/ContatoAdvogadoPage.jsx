@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Avatar } from "../../components/Avatar/Avatar";
 import { Button } from "../../components/Button/Button";
 import { ChoiceCard } from "../../components/ChoiceCard/ChoiceCard";
@@ -50,6 +50,7 @@ export function ContatosLiberados({ contatos }) {
 export function ContatoAdvogadoPage() {
   const { uid } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { dado, erro } = useCarregar(async () => {
     const [advogado, triagens, solicitacoes, perguntas] = await Promise.all([
       api.get(`/advogados/${uid}`),
@@ -111,11 +112,18 @@ export function ContatoAdvogadoPage() {
   const tituloTriagem = (t) =>
     `${LABEL_AREA[t.areaClassificada]} · ${rotulos[t.especialidade || t.categorias?.[0]] || "assunto geral"}`;
 
+  function voltar() {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(`/advogados/${uid}`, { replace: true });
+  }
+
   return (
     <main>
-      <Link to={`/advogados/${uid}`} className="perfil-adv__voltar">
+      {/* Volta no histórico (07/12/2026): antes era um link novo para o perfil, e aí o
+          "Voltar" do perfil trazia de novo para cá em vez da lista de advogados. */}
+      <button type="button" className="perfil-adv__voltar" onClick={voltar}>
         ← Voltar para o perfil
-      </Link>
+      </button>
       <span className="eyebrow">Pedir contato</span>
       <div className="media">
         <Avatar nome={advogado.nome} foto={advogado.foto} seed={uid} className="avatar-placeholder--grande" />

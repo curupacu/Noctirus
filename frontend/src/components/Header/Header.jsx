@@ -3,9 +3,11 @@ import logoIcone from "../../assets/logosvg_sócoruja.svg";
 import { useAuth } from "../../features/auth/AuthContext";
 import { rotaInicial } from "../../features/auth/rotaInicial";
 import { api } from "../../lib/api";
+import { useT } from "../../lib/idioma";
 import { TELAS_VITRINE } from "../../lib/telasVitrine";
 import { useCarregar } from "../../lib/useCarregar";
 import { useNotificacoes } from "../../lib/useNotificacoes";
+import { BotaoAcessibilidade } from "../Acessibilidade/Acessibilidade";
 import { Avatar } from "../Avatar/Avatar";
 import { itensNavegacao } from "../BottomNav/BottomNav";
 import { NotificationBell } from "../NotificationBell/NotificationBell";
@@ -15,6 +17,7 @@ export function Header() {
   const { user, role, loading } = useAuth();
   const { notificacoes, naoLidas, marcarComoLida } = useNotificacoes(user?.uid);
   const location = useLocation();
+  const t = useT();
 
   // Foto e nome de verdade no canto do cabeçalho (antes era a primeira letra do e-mail, que
   // pra conta "advogado.teste@..." mostrava "A" pro Marcos). Do advogado, a foto é a do
@@ -43,7 +46,7 @@ export function Header() {
 
       {/* No computador o menu mora aqui em cima (a barra de baixo é só do celular). */}
       {!loading && user && (
-        <nav className="site-header__nav" aria-label="Menu principal">
+        <nav className="site-header__nav" aria-label={t("Menu principal")}>
           {itensNavegacao(role).map(({ to, label, end }) => (
             <NavLink
               key={to}
@@ -51,13 +54,16 @@ export function Header() {
               end={end}
               className={({ isActive }) => `site-header__nav-item${isActive ? " site-header__nav-item--ativo" : ""}`}
             >
-              {label}
+              {t(label)}
             </NavLink>
           ))}
         </nav>
       )}
 
       <div className="site-header__actions">
+        {/* Acessibilidade sempre à vista no topo (pedido da banca, 07/12/2026), não só
+            dentro das Configurações. */}
+        <BotaoAcessibilidade tom="escuro" className="site-header__a11y" />
 
         {!loading && (
           <>
@@ -71,8 +77,8 @@ export function Header() {
                 <Link
                   to={role === "advogado" ? "/perfil/editar" : "/perfil"}
                   className="site-header__perfil"
-                  aria-label="Meu perfil"
-                  title={perfil?.nome || "Meu perfil"}
+                  aria-label={t("Meu perfil")}
+                  title={perfil?.nome || t("Meu perfil")}
                 >
                   <Avatar
                     nome={perfil?.nome || user.email}
@@ -85,8 +91,8 @@ export function Header() {
                 <NavLink
                   to="/configuracoes"
                   className={({ isActive }) => `site-header__config${isActive ? " site-header__config--ativo" : ""}`}
-                  aria-label="Configurações"
-                  title="Configurações"
+                  aria-label={t("Configurações")}
+                  title={t("Configurações")}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="3" />
@@ -96,7 +102,7 @@ export function Header() {
               </>
             ) : (
               <Link to="/login" className="site-header__link">
-                Entrar
+                {t("Entrar")}
               </Link>
             )}
           </>

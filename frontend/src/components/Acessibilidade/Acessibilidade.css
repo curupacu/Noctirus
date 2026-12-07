@@ -286,3 +286,9 @@
   font-size: 15px;
   color: var(--color-text-muted);
 }
+
+.config__idioma span {
+  font-family: var(--font-body);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}

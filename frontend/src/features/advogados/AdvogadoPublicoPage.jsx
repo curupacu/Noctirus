@@ -68,7 +68,7 @@ export function AdvogadoPublicoPage() {
   // embaixo, sempre à mão (antes o "Pedir contato" ficava perdido no meio da página).
   return (
     <main className="perfil-adv">
-      <button type="button" className="perfil-adv__voltar" onClick={() => navigate(-1)}>
+      <button type="button" className="perfil-adv__voltar" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"))}>
         ← Voltar
       </button>
 

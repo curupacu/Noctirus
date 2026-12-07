@@ -9,6 +9,7 @@ import { api } from "../../lib/api";
 import { ativarAvisos, suportaAvisos } from "../../lib/avisosCelular";
 import { auth } from "../../lib/firebase";
 import { UFS } from "../../lib/localizacao";
+import { useT } from "../../lib/idioma";
 import { useTitulo } from "../../lib/useTitulo";
 import { useAuth } from "./AuthContext";
 import { CampoSenha, EntradaLayout, LogoEntrada } from "./EntradaLayout";
@@ -41,6 +42,7 @@ function IconeUsuario() {
 
 export function CadastroPage() {
   useTitulo("Criar conta");
+  const t = useT();
   const { cadastrar, loginComGoogle, atualizarRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -130,7 +132,7 @@ export function CadastroPage() {
       setNome(user.displayName || "");
       setEtapa(1);
     } catch {
-      setErro("Não foi possível conectar com o Google");
+      setErro(t("Não foi possível conectar com o Google"));
     }
   }
 
@@ -180,7 +182,7 @@ export function CadastroPage() {
     e.preventDefault();
     const problema = erroDaEtapa();
     if (problema) {
-      setErro(problema);
+      setErro(t(problema));
       return;
     }
     setErro(null);
@@ -220,18 +222,18 @@ export function CadastroPage() {
       if (usuarioCriado) {
         await usuarioCriado.delete().catch(() => {});
       }
-      setErro(MENSAGENS_ERRO_FIREBASE[err.code] || err.message);
+      setErro(t(MENSAGENS_ERRO_FIREBASE[err.code] || err.message));
     } finally {
       setEnviando(false);
     }
   }
 
-  const textoBotao = enviando ? "Criando conta..." : ultima ? "Criar conta" : "Continuar";
+  const textoBotao = t(enviando ? "Criando conta..." : ultima ? "Criar conta" : "Continuar");
 
   return (
     <EntradaLayout
       voltar={voltar}
-      rotuloVoltar={etapa === 0 ? "Voltar para o início" : "Etapa anterior"}
+      rotuloVoltar={t(etapa === 0 ? "Voltar para o início" : "Etapa anterior")}
       progresso={(etapa + 1) / etapas.length}
     >
       <form className="entrada__form entrada__passo" key={nomeEtapa} onSubmit={avancar} noValidate>
@@ -239,38 +241,38 @@ export function CadastroPage() {
           <>
             <div>
               <LogoEntrada />
-              <h1 className="entrada__titulo">Vamos criar sua conta</h1>
+              <h1 className="entrada__titulo">{t("Vamos criar sua conta")}</h1>
               <p className="entrada__sub" style={{ margin: 0 }}>
-                É grátis. Primeiro, conte para nós quem é você.
+                {t("É grátis. Primeiro, conte para nós quem é você.")}
               </p>
             </div>
             <div className="choice-grid">
               <ChoiceCard
                 type="radio"
                 name="role"
-                label="Preciso de um advogado"
-                description="Conto meu caso e encontro quem atende perto de mim"
+                label={t("Preciso de um advogado")}
+                description={t("Conto meu caso e encontro quem atende perto de mim")}
                 checked={role === "cliente"}
                 onChange={() => setRole("cliente")}
               />
               <ChoiceCard
                 type="radio"
                 name="role"
-                label="Sou advogado"
-                description="Quero receber casos da minha área"
+                label={t("Sou advogado")}
+                description={t("Quero receber casos da minha área")}
                 checked={role === "advogado"}
                 onChange={() => setRole("advogado")}
               />
             </div>
             {contaGoogle ? (
               <p className="entrada__sub" style={{ margin: 0 }}>
-                Conectado como <strong>{contaGoogle.email}</strong> via Google.
+                {t("Conectado como")} <strong>{contaGoogle.email}</strong> {t("via Google.")}
               </p>
             ) : (
               <>
-                <BotaoGoogle onClick={cadastrarComGoogle}>Continuar com Google</BotaoGoogle>
+                <BotaoGoogle onClick={cadastrarComGoogle}>{t("Continuar com Google")}</BotaoGoogle>
                 <p className="entrada__ou" style={{ margin: "4px 0 -20px" }}>
-                  ou
+                  {t("ou")}
                 </p>
               </>
             )}
@@ -280,52 +282,52 @@ export function CadastroPage() {
         {nomeEtapa === "dados" && (
           <>
             <div>
-              <h1 className="entrada__titulo">Seus dados</h1>
+              <h1 className="entrada__titulo">{t("Seus dados")}</h1>
               <p className="entrada__sub" style={{ margin: 0 }}>
-                {role === "advogado"
+                {t(role === "advogado"
                   ? "Seu nome aparece no seu perfil profissional. O e-mail é para você entrar."
-                  : "Só você vê seus dados. O advogado só vê seu nome se aceitar seu pedido de contato."}
+                  : "Só você vê seus dados. O advogado só vê seu nome se aceitar seu pedido de contato.")}
               </p>
             </div>
             <Input
-              label="Nome completo"
+              label={t("Nome completo")}
               id="nome"
               autoComplete="name"
-              placeholder="Como você se chama"
+              placeholder={t("Como você se chama")}
               value={nome}
               onChange={(e) => setNome(e.target.value)}
             />
             {!contaGoogle && (
               <>
                 <Input
-                  label="E-mail"
+                  label={t("E-mail")}
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="seu@email.com"
+                  placeholder={t("seu@email.com")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 <CampoSenha
-                  label="Senha"
+                  label={t("Senha")}
                   id="senha"
                   autoComplete="new-password"
-                  placeholder="Pelo menos 6 caracteres"
+                  placeholder={t("Pelo menos 6 caracteres")}
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                 />
                 <CampoSenha
-                  label="Confirme a senha"
+                  label={t("Confirme a senha")}
                   id="senha2"
                   autoComplete="new-password"
-                  placeholder="Digite a senha de novo"
+                  placeholder={t("Digite a senha de novo")}
                   value={senha2}
                   onChange={(e) => setSenha2(e.target.value)}
                 />
               </>
             )}
             <Input
-              label="Telefone (opcional)"
+              label={t("Telefone (opcional)")}
               id="telefone"
               type="tel"
               autoComplete="tel"
@@ -339,11 +341,11 @@ export function CadastroPage() {
         {nomeEtapa === "local" && (
           <>
             <div>
-              <h1 className="entrada__titulo">{role === "advogado" ? "Onde você atende?" : "Onde você mora?"}</h1>
+              <h1 className="entrada__titulo">{t(role === "advogado" ? "Onde você atende?" : "Onde você mora?")}</h1>
               <p className="entrada__sub" style={{ margin: 0 }}>
-                {role === "advogado"
+                {t(role === "advogado"
                   ? "Os clientes da sua região veem você primeiro. Sua OAB fica em análise até a gente conferir no Cadastro Nacional dos Advogados."
-                  : "Usamos sua cidade para mostrar primeiro os advogados perto de você."}
+                  : "Usamos sua cidade para mostrar primeiro os advogados perto de você.")}
               </p>
             </div>
             <CampoLocalizacao cidade={cidade} uf={uf} onCidade={setCidade} onUf={setUf} />
@@ -351,7 +353,7 @@ export function CadastroPage() {
               <>
                 <div className="row">
                   <Input
-                    label="Número da OAB"
+                    label={t("Número da OAB")}
                     id="oabNumero"
                     inputMode="numeric"
                     placeholder="123456"
@@ -360,7 +362,7 @@ export function CadastroPage() {
                   />
                   <div className="input-group">
                     <label className="input-label" htmlFor="oabUf">
-                      UF da OAB
+                      {t("UF da OAB")}
                     </label>
                     <select id="oabUf" className="input" value={oabUf} onChange={(e) => setOabUf(e.target.value)}>
                       <option value="">UF</option>
@@ -373,7 +375,7 @@ export function CadastroPage() {
                   </div>
                 </div>
                 <Input
-                  label="WhatsApp (opcional)"
+                  label={t("WhatsApp (opcional)")}
                   id="whatsapp"
                   type="tel"
                   placeholder="(11) 90000-0000"
@@ -381,7 +383,7 @@ export function CadastroPage() {
                   onChange={(e) => setWhatsapp(e.target.value)}
                 />
                 <p className="entrada__sub" style={{ margin: 0, fontSize: 13 }}>
-                  O WhatsApp e o e-mail só são mostrados para o cliente quando você aceita o pedido dele.
+                  {t("O WhatsApp e o e-mail só são mostrados para o cliente quando você aceita o pedido dele.")}
                 </p>
               </>
             )}
@@ -391,14 +393,14 @@ export function CadastroPage() {
         {nomeEtapa === "atuacao" && (
           <>
             <div>
-              <h1 className="entrada__titulo">Em que você atua?</h1>
+              <h1 className="entrada__titulo">{t("Em que você atua?")}</h1>
               <p className="entrada__sub" style={{ margin: 0 }}>
-                Escolha a área e, se quiser, as especialidades. É assim que os casos certos chegam até você.
+                {t("Escolha a área e, se quiser, as especialidades. É assim que os casos certos chegam até você.")}
               </p>
             </div>
             <div>
               <p className="chips__grupo" style={{ marginTop: 0 }}>
-                Áreas
+                {t("Áreas")}
               </p>
               <ul className="chips">
                 {AREAS.map((area) => (
@@ -409,7 +411,7 @@ export function CadastroPage() {
                       aria-pressed={areasAtuacao.includes(area.valor)}
                       onClick={() => alternarArea(area.valor)}
                     >
-                      {area.label}
+                      {t(area.label)}
                     </button>
                   </li>
                 ))}
@@ -418,21 +420,21 @@ export function CadastroPage() {
                 <p className="entrada__sub" style={{ margin: "16px 0 0" }}>
                   {erroCategorias ? (
                     <>
-                      Não deu para carregar as especialidades agora.{" "}
+                      {t("Não deu para carregar as especialidades agora.")}{" "}
                       <button type="button" className="link-button" onClick={carregarCategorias}>
-                        Tentar de novo
+                        {t("Tentar de novo")}
                       </button>{" "}
-                      Ou siga só com a área e escolha depois, no seu perfil.
+                      {t("Ou siga só com a área e escolha depois, no seu perfil.")}
                     </>
                   ) : (
-                    "Carregando especialidades..."
+                    t("Carregando especialidades...")
                   )}
                 </p>
               )}
               {categoriasPorArea &&
                 areasAtuacao.map((area) => (
                 <div key={area}>
-                  <p className="chips__grupo">Especialidades · {LABEL_AREA[area]}</p>
+                  <p className="chips__grupo">{t("Especialidades")} · {t(LABEL_AREA[area])}</p>
                   <ul className="chips">
                     {(categoriasPorArea?.[area] || []).map((c) => (
                       <li key={c.valor}>
@@ -442,7 +444,7 @@ export function CadastroPage() {
                           aria-pressed={especialidades.includes(c.valor)}
                           onClick={() => alternar(especialidades, setEspecialidades, c.valor)}
                         >
-                          {c.label}
+                          {t(c.label)}
                         </button>
                       </li>
                     ))}
@@ -461,13 +463,13 @@ export function CadastroPage() {
               onChange={(e) => setAceitouPoliticaPrivacidade(e.target.checked)}
             />
             <span>
-              Li e aceito os{" "}
+              {t("Li e aceito os")}{" "}
               <Link to="/termos" target="_blank" rel="noreferrer" className="entrada__link">
-                termos de uso
+                {t("termos de uso")}
               </Link>{" "}
-              e a{" "}
+              {t("e a")}{" "}
               <Link to="/privacidade" target="_blank" rel="noreferrer" className="entrada__link">
-                política de privacidade
+                {t("política de privacidade")}
               </Link>
               .
             </span>
@@ -480,16 +482,16 @@ export function CadastroPage() {
             preso no pé da tela no celular, como na referência. */}
         <div className={`entrada__acoes${nomeEtapa === "papel" ? "" : " entrada__acoes--fixas"}`}>
           <Button type="submit" disabled={enviando || (ultima && !aceitouPoliticaPrivacidade)}>
-            {nomeEtapa === "papel" && !contaGoogle ? "Continuar com e-mail" : textoBotao}
+            {nomeEtapa === "papel" && !contaGoogle ? t("Continuar com e-mail") : textoBotao}
           </Button>
         </div>
       </form>
 
       {etapa === 0 && (
         <p className="entrada__rodape">
-          Já tem conta?{" "}
+          {t("Já tem conta?")}{" "}
           <Link to="/login" className="entrada__link">
-            Entrar
+            {t("Entrar")}
           </Link>
         </p>
       )}
@@ -501,26 +503,26 @@ export function CadastroPage() {
               <IconeUsuario />
             </div>
             <h2 id="sucesso-titulo" className="entrada-sucesso__titulo">
-              Conta criada!
+              {t("Conta criada!")}
             </h2>
             <p className="entrada-sucesso__texto">
-              {concluido === "advogado"
+              {t(concluido === "advogado"
                 ? "Sua OAB foi para análise. Enquanto isso, já dá para completar seu perfil."
-                : "Estamos preparando seu painel..."}
+                : "Estamos preparando seu painel...")}
             </p>
             {perguntarAvisos ? (
               <div className="entrada-sucesso__avisos">
                 <p className="entrada-sucesso__texto">
-                  <strong>Quer receber avisos no celular?</strong>{" "}
-                  {concluido === "advogado"
+                  <strong>{t("Quer receber avisos no celular?")}</strong>{" "}
+                  {t(concluido === "advogado"
                     ? "A gente te avisa na hora quando um cliente pedir contato."
-                    : "A gente te avisa na hora quando o advogado responder."}
+                    : "A gente te avisa na hora quando o advogado responder.")}
                 </p>
                 <Button variant="primary" onClick={() => responderAvisos(true)} disabled={ativandoAvisos}>
-                  {ativandoAvisos ? "Ativando..." : "Ativar avisos"}
+                  {t(ativandoAvisos ? "Ativando..." : "Ativar avisos")}
                 </Button>
                 <button type="button" className="link-button" onClick={() => responderAvisos(false)}>
-                  Agora não
+                  {t("Agora não")}
                 </button>
               </div>
             ) : (

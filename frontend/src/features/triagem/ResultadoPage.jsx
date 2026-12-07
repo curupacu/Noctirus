@@ -5,7 +5,8 @@ import { AdvogadoCard, AdvogadoDestaque } from "../../components/AdvogadoCard/Ad
 import { BotaoOuvir } from "../../components/BotaoOuvir/BotaoOuvir";
 import { Loading } from "../../components/Loading/Loading";
 import { api } from "../../lib/api";
-import { movimentoReduzido } from "../../lib/preferencias";
+import { useT } from "../../lib/idioma";
+import { movimentoReduzido, usePreferencias } from "../../lib/preferencias";
 import { useTitulo } from "../../lib/useTitulo";
 import "../painel/PainelPage.css";
 import { LABEL_AREA_CURTO as LABEL_AREA } from "../../lib/areas";
@@ -17,6 +18,8 @@ const FOTO_DESTAQUE =
 
 export function ResultadoPage() {
   useTitulo("Resultado da triagem");
+  const t = useT();
+  const { idioma } = usePreferencias();
   const { id } = useParams();
   const location = useLocation();
   const [resultado, setResultado] = useState(location.state?.resultado || null);
@@ -101,24 +104,33 @@ export function ResultadoPage() {
     setCategorias((atual) => (atual.includes(valor) ? atual.filter((c) => c !== valor) : [...atual, valor]));
   }
 
-  const area = LABEL_AREA[resultado.areaClassificada] || resultado.areaClassificada;
-  const especialidade = catalogoEspecialidades[resultado.especialidade || resultado.categorias?.[0]];
+  const area = t(LABEL_AREA[resultado.areaClassificada] || resultado.areaClassificada);
+  const especialidadeBruta = catalogoEspecialidades[resultado.especialidade || resultado.categorias?.[0]];
+  const especialidade = especialidadeBruta && t(especialidadeBruta);
   const qtd = advogados?.length ?? 0;
   const indefinido = resultado.areaClassificada === "indefinido";
   const procurando = !indefinido && (advogados === null || revelando);
-  const tituloDestaque = indefinido ? "Não deu para identificar a área" : especialidade || `Caso ${area.toLowerCase()}`;
+  const tituloDestaque = indefinido
+    ? t("Não deu para identificar a área")
+    : especialidade || { en: `${area} case`, es: `Caso ${area.toLowerCase()}` }[idioma] || `Caso ${area.toLowerCase()}`;
+  // Frase com plural, montada por idioma (o dicionário só cobre textos fixos).
+  const emRegiao = regiao ? { en: ` in ${regiao.uf}`, es: ` en ${regiao.uf}` }[idioma] || ` em ${regiao.uf}` : "";
+  const frasesQtd = {
+    en: `${qtd} lawyer${qtd === 1 ? "" : "s"} handle${qtd === 1 ? "s" : ""} this matter${emRegiao}. Pick one and request contact.`,
+    es: `${qtd} abogado${qtd === 1 ? "" : "s"} atiende${qtd === 1 ? "" : "n"} este asunto${emRegiao}. Elige uno y pide contacto.`,
+  };
   const textoDestaque = indefinido
-    ? "Tente uma nova triagem contando um pouco mais sobre o que aconteceu."
+    ? t("Tente uma nova triagem contando um pouco mais sobre o que aconteceu.")
     : procurando
-      ? "Procurando advogados que atendem esse assunto..."
+      ? t("Procurando advogados que atendem esse assunto...")
       : qtd > 0
-        ? `${qtd} advogado${qtd === 1 ? "" : "s"} atende${qtd === 1 ? "" : "m"} esse assunto${regiao ? ` em ${regiao.uf}` : ""}. Escolha um e peça contato.`
-        : "Ainda não temos advogado aprovado para esse assunto na sua região.";
+        ? frasesQtd[idioma] || `${qtd} advogado${qtd === 1 ? "" : "s"} atende${qtd === 1 ? "" : "m"} esse assunto${emRegiao}. Escolha um e peça contato.`
+        : t("Ainda não temos advogado aprovado para esse assunto na sua região.");
 
   return (
     <main className="painel resultado">
-      <p className="painel__ola">Triagem concluída</p>
-      <h1 className="painel__titulo">O que encontramos no seu caso</h1>
+      <p className="painel__ola">{t("Triagem concluída")}</p>
+      <h1 className="painel__titulo">{t("O que encontramos no seu caso")}</h1>
 
       {/* Cartão de destaque: o assunto identificado em letra grande e quantos advogados
           atendem — o resto (categorias, justificativa) fica em segundo plano. */}
@@ -126,18 +138,18 @@ export function ResultadoPage() {
         <img className="destaque__foto" src={FOTO_DESTAQUE} alt="" loading="lazy" />
         <div className="destaque__corpo">
           <span className="destaque__etiqueta">
-            {area} · {resultado.origem === "ia" ? "identificado por IA" : resultado.origem === "cliente" ? "escolhido por você" : "identificado por regras"}
+            {area} · {t(resultado.origem === "ia" ? "identificado por IA" : resultado.origem === "cliente" ? "escolhido por você" : "identificado por regras")}
           </span>
           <h2 className="destaque__titulo">{tituloDestaque}</h2>
           <p className="destaque__texto">{textoDestaque}</p>
           <div className="destaque__acoes">
             {!indefinido && qtd > 0 && (
               <a href="#advogados" className="button button--primary">
-                Ver advogados <span className="button__arrow">↓</span>
+                {t("Ver advogados")} <span className="button__arrow">↓</span>
               </a>
             )}
             <Link to="/triagem" className={indefinido ? "button button--primary" : "destaque__link"}>
-              {indefinido ? "Fazer nova triagem" : "Contar outro caso"}
+              {t(indefinido ? "Fazer nova triagem" : "Contar outro caso")}
             </Link>
             <BotaoOuvir
               className="destaque__link"
@@ -150,8 +162,8 @@ export function ResultadoPage() {
       {/* Ajuste fino fica recolhido — antes eram ~20 chips logo no topo da tela. */}
       {opcoesDaArea.length > 0 && (
         <details className="card resultado__ajuste">
-          <summary>Não é bem isso? Ajustar o assunto</summary>
-          <p className="text-muted">Marque o que mais combina com o seu caso. A lista de advogados se reorganiza.</p>
+          <summary>{t("Não é bem isso? Ajustar o assunto")}</summary>
+          <p className="text-muted">{t("Marque o que mais combina com o seu caso. A lista de advogados se reorganiza.")}</p>
           <div className="pill-toggle">
             {opcoesDaArea.map((c) => {
               const selecionada = categorias.includes(c.valor);
@@ -163,7 +175,7 @@ export function ResultadoPage() {
                   aria-pressed={selecionada}
                   onClick={() => alternarCategoria(c.valor)}
                 >
-                  {c.label}
+                  {t(c.label)}
                 </button>
               );
             })}
@@ -172,37 +184,37 @@ export function ResultadoPage() {
       )}
 
       <div className="section-heading" id="advogados">
-        <h2>Os mais compatíveis com o seu caso</h2>
+        <h2>{t("Os mais compatíveis com o seu caso")}</h2>
       </div>
       {regiao && resultado.areaClassificada !== "indefinido" && (
         <p className="text-muted resultado__criterio">
-          Escolhidos pelo assunto que você contou e por atenderem em {regiao.uf}
-          {regiao.cidade ? `, começando por ${regiao.cidade}` : ""}.
+          {t("Escolhidos pelo assunto que você contou e por atenderem em")} {regiao.uf}
+          {regiao.cidade ? `, ${t("começando por")} ${regiao.cidade}` : ""}.
         </p>
       )}
       {!regiao && resultado.areaClassificada !== "indefinido" && (
         <div className="card stack">
-          <strong>Informe sua cidade para ver advogados perto de você</strong>
+          <strong>{t("Informe sua cidade para ver advogados perto de você")}</strong>
           <p className="text-muted" style={{ margin: 0 }}>
-            Por enquanto mostramos advogados de todos os estados.
+            {t("Por enquanto mostramos advogados de todos os estados.")}
           </p>
           <Link to="/perfil" className="button button--secondary">
-            Informar minha cidade
+            {t("Informar minha cidade")}
           </Link>
         </div>
       )}
-      {advogados && revelando && <Loading>Revelando advogados compatíveis...</Loading>}
+      {advogados && revelando && <Loading>{t("Revelando advogados compatíveis...")}</Loading>}
       {advogados && !revelando && advogados.length === 0 && (
         <div className="card stack">
           <strong>
             {resultado.areaClassificada === "indefinido"
-              ? "Não deu para identificar a área do seu caso."
-              : `Ainda não temos advogado ${(LABEL_AREA[resultado.areaClassificada] || "").toLowerCase()} aprovado${regiao ? ` em ${regiao.uf}` : ""}.`}
+              ? t("Não deu para identificar a área do seu caso.")
+              : `${t("Ainda não temos advogado aprovado para esse assunto")}${emRegiao}.`}
           </strong>
           <p className="text-muted" style={{ margin: 0 }}>
             {resultado.areaClassificada === "indefinido"
-              ? "Tente uma nova triagem contando um pouco mais sobre o que aconteceu."
-              : "A Nocturis ainda está crescendo na sua região. Quando um advogado desse assunto se cadastrar perto de você, ele aparece aqui."}
+              ? t("Tente uma nova triagem contando um pouco mais sobre o que aconteceu.")
+              : t("A Nocturis ainda está crescendo na sua região. Quando um advogado desse assunto se cadastrar perto de você, ele aparece aqui.")}
           </p>
         </div>
       )}
@@ -218,15 +230,18 @@ export function ResultadoPage() {
 
           {advogados.length > 3 && !verTodos && (
             <button type="button" className="button button--secondary resultado__ver-mais" onClick={() => setVerTodos(true)}>
-              Ver outros {advogados.length - 3} advogado{advogados.length - 3 === 1 ? "" : "s"} compatíve
-              {advogados.length - 3 === 1 ? "l" : "is"}
+              {{
+                en: `See ${advogados.length - 3} more matching lawyer${advogados.length - 3 === 1 ? "" : "s"}`,
+                es: `Ver ${advogados.length - 3} abogado${advogados.length - 3 === 1 ? "" : "s"} compatible${advogados.length - 3 === 1 ? "" : "s"} más`,
+              }[idioma] ||
+                `Ver outros ${advogados.length - 3} advogado${advogados.length - 3 === 1 ? "" : "s"} compatíve${advogados.length - 3 === 1 ? "l" : "is"}`}
             </button>
           )}
 
           {verTodos && (
             <>
               <div className="section-heading">
-                <h2>Outros advogados compatíveis</h2>
+                <h2>{t("Outros advogados compatíveis")}</h2>
               </div>
               <ul className="advogados-lista">
                 {advogados.slice(3).map((adv) => (

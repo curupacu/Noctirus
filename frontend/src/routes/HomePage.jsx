@@ -6,6 +6,7 @@ import { Logo } from "../components/Logo/Logo";
 import { useAuth } from "../features/auth/AuthContext";
 import { rotaInicial } from "../features/auth/rotaInicial";
 import { api } from "../lib/api";
+import { useT } from "../lib/idioma";
 import { labelSituacaoOab, oabAprovada } from "../lib/situacaoOab";
 import { useCarregar } from "../lib/useCarregar";
 import { useTitulo } from "../lib/useTitulo";
@@ -221,8 +222,9 @@ async function buscarAdvogadosDestaque() {
 }
 
 function CartaoAdvogado({ advogado }) {
-  const nome = advogado.nome || "Advogado";
-  const areas = (advogado.areasAtuacao || []).map((a) => LABEL_AREA[a] || a).join(" · ");
+  const t = useT();
+  const nome = advogado.nome || t("Advogado");
+  const areas = (advogado.areasAtuacao || []).map((a) => t(LABEL_AREA[a] || a)).join(" · ");
   const cidade = advogado.localizacao?.cidade;
   const uf = advogado.localizacao?.uf;
 
@@ -240,7 +242,7 @@ function CartaoAdvogado({ advogado }) {
         <span className="home-lawyer__meta">
           {[areas, cidade && uf ? `${cidade}/${uf}` : cidade].filter(Boolean).join(" · ")}
         </span>
-        {oabAprovada(advogado) && <span className="home-lawyer__badge">{labelSituacaoOab(advogado)}</span>}
+        {oabAprovada(advogado) && <span className="home-lawyer__badge">{t(labelSituacaoOab(advogado))}</span>}
       </span>
     </Link>
   );
@@ -248,6 +250,7 @@ function CartaoAdvogado({ advogado }) {
 
 export function HomePage() {
   useTitulo();
+  const t = useT();
   const { user, role } = useAuth();
   const { dado: advogados, erro: erroAdvogados } = useCarregar(buscarAdvogadosDestaque);
   const carregandoAdvogados = !advogados && !erroAdvogados;
@@ -276,45 +279,44 @@ export function HomePage() {
       <section className="home-hero">
         <LinhasFundo />
         <div className="home-container">
-          <a className="home-pular" href="#conteudo">Pular para o conteúdo</a>
-          <nav className="home-nav" aria-label="Principal">
-            <Link to="/" className="home-nav__brand" aria-label="Nocturis, início">
+          <a className="home-pular" href="#conteudo">{t("Pular para o conteúdo")}</a>
+          <nav className="home-nav" aria-label={t("Principal")}>
+            <Link to="/" className="home-nav__brand" aria-label={t("Nocturis, início")}>
               <Logo className="home-nav__logo" />
             </Link>
             <div className="home-nav__links">
-              <a href="#servicos">Como funciona</a>
-              <a href="#advogados">Advogados</a>
-              <a href="#sobre">Sobre</a>
-              <a href="#perguntas">Perguntas</a>
+              <a href="#servicos">{t("Como funciona")}</a>
+              <a href="#advogados">{t("Advogados")}</a>
+              <a href="#sobre">{t("Sobre")}</a>
+              <a href="#perguntas">{t("Perguntas")}</a>
             </div>
             <BotaoAcessibilidade tom="escuro" className="home-nav__a11y" />
             {user ? (
               <Link to={rotaInicial(role)} className="home-btn home-btn--gold home-btn--sm">
-                Meu painel
+                {t("Meu painel")}
               </Link>
             ) : (
               <Link to="/login" className="home-btn home-btn--gold home-btn--sm">
-                Entrar
+                {t("Entrar")}
               </Link>
             )}
           </nav>
 
           <div className="home-hero__grid">
             <div className="home-hero__copy" id="conteudo" tabIndex={-1}>
-              <h1 className="home-hero__title">Encontre o advogado certo para o seu caso.</h1>
+              <h1 className="home-hero__title">{t("Encontre o advogado certo para o seu caso.")}</h1>
               <span className="home-hero__rule" aria-hidden="true" />
               <p className="home-hero__lead">
-                Descreva sua situação com suas palavras. A gente identifica a área do caso e mostra
-                advogados que atendem esse assunto.
+                {t("Descreva sua situação com suas palavras. A gente identifica a área do caso e mostra advogados que atendem esse assunto.")}
               </p>
               <div className="home-hero__actions">
                 <Link to={destinoConta} className="home-btn home-btn--gold">
-                  {user ? "Ir para o meu painel" : "Começar minha triagem grátis"}
+                  {t(user ? "Ir para o meu painel" : "Começar minha triagem grátis")}
                 </Link>
               </div>
               {!user && (
                 <p className="home-hero__nota">
-                  Leva uns 2 minutos. Pedimos uma conta para guardar o resultado e o seu pedido de contato.
+                  {t("Leva uns 2 minutos. Pedimos uma conta para guardar o resultado e o seu pedido de contato.")}
                 </p>
               )}
             </div>
@@ -334,16 +336,15 @@ export function HomePage() {
               <img src={FOTOS.servicos} alt="" width="450" height="310" loading="lazy" />
             </figure>
             <div className="home-services__copy">
-              <p className="home-eyebrow">Triagem gratuita</p>
+              <p className="home-eyebrow">{t("Triagem gratuita")}</p>
               <h2 id="servicos-titulo" className="home-title">
-                Como funciona
+                {t("Como funciona")}
               </h2>
               <p className="home-services__texto">
-                Você não precisa saber nada de Direito para começar. Em menos de dois minutos você
-                descobre a área do seu problema e já vê com quem falar.
+                {t("Você não precisa saber nada de Direito para começar. Em menos de dois minutos você descobre a área do seu problema e já vê com quem falar.")}
               </p>
               <Link to={destinoConta} className="home-btn home-btn--gold home-btn--sm">
-                Começar minha triagem grátis
+                {t("Começar minha triagem grátis")}
               </Link>
             </div>
           </div>
@@ -365,17 +366,17 @@ export function HomePage() {
                     {ICONES[s.icone]}
                   </svg>
                   <div>
-                    <h3 className="home-service__title">{s.titulo}</h3>
-                    <span className="home-service__area">{s.area}</span>
+                    <h3 className="home-service__title">{t(s.titulo)}</h3>
+                    <span className="home-service__area">{t(s.area)}</span>
                   </div>
                 </div>
                 <ul className="home-service__list">
                   {s.itens.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>{t(item)}</li>
                   ))}
                 </ul>
-                <Link to={destinoConta} className="home-service__link" aria-label={`Começar triagem sobre ${s.titulo}`}>
-                  Começar triagem →
+                <Link to={destinoConta} className="home-service__link" aria-label={`${t("Começar triagem sobre")} ${t(s.titulo)}`}>
+                  {t("Começar triagem")} →
                 </Link>
               </li>
             ))}
@@ -386,7 +387,7 @@ export function HomePage() {
               type="button"
               className="home-round home-round--dark"
               onClick={() => rolarCarrossel(-1, assuntos)}
-              aria-label="Assuntos anteriores"
+              aria-label={t("Assuntos anteriores")}
             >
               <Seta direcao="esquerda" />
             </button>
@@ -394,7 +395,7 @@ export function HomePage() {
               type="button"
               className="home-round home-round--dark"
               onClick={() => rolarCarrossel(1, assuntos)}
-              aria-label="Próximos assuntos"
+              aria-label={t("Próximos assuntos")}
             >
               <Seta />
             </button>
@@ -407,14 +408,13 @@ export function HomePage() {
         <div className="home-container">
           <div className="home-team__head">
             <h2 id="advogados-titulo" className="home-title">
-              Advogados cadastrados
+              {t("Advogados cadastrados")}
             </h2>
             <svg className="home-wave" viewBox="0 0 120 10" aria-hidden="true">
               <path d="M0 5q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" />
             </svg>
             <p>
-              Perfis reais só aparecem depois que a Nocturis confere a OAB. Nesta versão do projeto,
-              a maioria dos perfis abaixo é fictícia e aparece marcada como "Perfil de demonstração".
+              {t('Perfis reais só aparecem depois que a Nocturis confere a OAB. Nesta versão do projeto, a maioria dos perfis abaixo é fictícia e aparece marcada como "Perfil de demonstração".')}
             </p>
           </div>
 
@@ -427,12 +427,12 @@ export function HomePage() {
           )}
           {carregandoAdvogados && (
             <p className="home-team__aviso" role="status">
-              Carregando os advogados. Na primeira visita do dia o servidor pode levar até 30 segundos para acordar.
+              {t("Carregando os advogados. Na primeira visita do dia o servidor pode levar até 30 segundos para acordar.")}
             </p>
           )}
           {erroAdvogados && (
             <p className="home-team__aviso" role="status">
-              Não conseguimos carregar os advogados agora. Recarregue a página em alguns instantes.
+              {t("Não conseguimos carregar os advogados agora. Recarregue a página em alguns instantes.")}
             </p>
           )}
 
@@ -450,7 +450,7 @@ export function HomePage() {
                   type="button"
                   className="home-round home-round--dark"
                   onClick={() => rolarCarrossel(-1)}
-                  aria-label="Advogados anteriores"
+                  aria-label={t("Advogados anteriores")}
                 >
                   <Seta direcao="esquerda" />
                 </button>
@@ -458,7 +458,7 @@ export function HomePage() {
                   type="button"
                   className="home-round home-round--dark"
                   onClick={() => rolarCarrossel(1)}
-                  aria-label="Próximos advogados"
+                  aria-label={t("Próximos advogados")}
                 >
                   <Seta />
                 </button>
@@ -474,9 +474,9 @@ export function HomePage() {
         <LinhasFundo />
         <div className="home-container home-why__grid">
           <div className="home-why__copy">
-            <p className="home-eyebrow home-eyebrow--light">Por que a Nocturis existe</p>
+            <p className="home-eyebrow home-eyebrow--light">{t("Por que a Nocturis existe")}</p>
             <h2 id="sobre-titulo" className="home-title home-title--light">
-              Quem precisa de ajuda jurídica quase nunca sabe por onde começar
+              {t("Quem precisa de ajuda jurídica quase nunca sabe por onde começar")}
             </h2>
           </div>
 
@@ -486,15 +486,15 @@ export function HomePage() {
 
           <div className="home-why__text">
             <div aria-live="polite">
-              <p className="home-why__label">{MOTIVOS[motivo].titulo}</p>
-              <p>{MOTIVOS[motivo].texto}</p>
+              <p className="home-why__label">{t(MOTIVOS[motivo].titulo)}</p>
+              <p>{t(MOTIVOS[motivo].texto)}</p>
             </div>
             <div className="home-why__controls">
               <button
                 type="button"
                 className="home-round home-round--gold"
                 onClick={() => trocarMotivo(-1)}
-                aria-label="Texto anterior"
+                aria-label={t("Texto anterior")}
               >
                 <Seta direcao="esquerda" />
               </button>
@@ -502,7 +502,7 @@ export function HomePage() {
                 type="button"
                 className="home-round home-round--gold"
                 onClick={() => trocarMotivo(1)}
-                aria-label="Próximo texto"
+                aria-label={t("Próximo texto")}
               >
                 <Seta />
               </button>
@@ -519,9 +519,9 @@ export function HomePage() {
         <div className="home-container">
           <div className="home-faq__head">
             <h2 id="faq-titulo" className="home-title home-title--light">
-              Perguntas frequentes
+              {t("Perguntas frequentes")}
             </h2>
-            <p>Reunimos as dúvidas que mais aparecem de quem está chegando agora.</p>
+            <p>{t("Reunimos as dúvidas que mais aparecem de quem está chegando agora.")}</p>
           </div>
 
           <div className="home-faq__grid">
@@ -530,14 +530,14 @@ export function HomePage() {
                 <details key={pergunta} className="home-faq__item" open={i === 0}>
                   <summary>
                     <span className="home-faq__n">{i + 1}.</span>
-                    <span className="home-faq__q">{pergunta}</span>
+                    <span className="home-faq__q">{t(pergunta)}</span>
                     <span className="home-faq__chev" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M6 9l6 6 6-6" />
                       </svg>
                     </span>
                   </summary>
-                  <p>{resposta}</p>
+                  <p>{t(resposta)}</p>
                 </details>
               ))}
             </div>
@@ -553,31 +553,31 @@ export function HomePage() {
         <div className="home-container home-footer__grid">
           <div className="home-footer__brand">
             <Logo className="home-footer__logo" />
-            <p>Plataforma de triagem e direcionamento jurídico nas áreas cível e trabalhista.</p>
+            <p>{t("Plataforma de triagem e direcionamento jurídico nas áreas cível e trabalhista.")}</p>
           </div>
           <div>
-            <h2 className="home-footer__title">Navegação</h2>
+            <h2 className="home-footer__title">{t("Navegação")}</h2>
             <ul className="home-footer__list">
-              <li><a href="#servicos">Como funciona</a></li>
-              <li><a href="#advogados">Advogados cadastrados</a></li>
-              <li><a href="#sobre">Sobre a Nocturis</a></li>
-              <li><a href="#perguntas">Perguntas frequentes</a></li>
+              <li><a href="#servicos">{t("Como funciona")}</a></li>
+              <li><a href="#advogados">{t("Advogados cadastrados")}</a></li>
+              <li><a href="#sobre">{t("Sobre a Nocturis")}</a></li>
+              <li><a href="#perguntas">{t("Perguntas frequentes")}</a></li>
             </ul>
           </div>
           <div>
-            <h2 className="home-footer__title">A plataforma</h2>
+            <h2 className="home-footer__title">{t("A plataforma")}</h2>
             <ul className="home-footer__list">
-              <li><Link to="/cadastro">Criar conta</Link></li>
-              <li><Link to="/login">Entrar</Link></li>
-              <li><Link to="/cadastro?perfil=advogado">Sou advogado</Link></li>
-              <li><Link to="/termos">Termos de uso</Link></li>
-              <li><Link to="/privacidade">Política de privacidade</Link></li>
+              <li><Link to="/cadastro">{t("Criar conta")}</Link></li>
+              <li><Link to="/login">{t("Entrar")}</Link></li>
+              <li><Link to="/cadastro?perfil=advogado">{t("Sou advogado")}</Link></li>
+              <li><Link to="/termos">{t("Termos de uso")}</Link></li>
+              <li><Link to="/privacidade">{t("Política de privacidade")}</Link></li>
             </ul>
           </div>
         </div>
         <div className="home-container home-footer__bottom">
-          <span>© 2026 Nocturis · Projeto acadêmico (TCC) desenvolvido pela Aggrem · Fotos: Unsplash</span>
-          <span>A Nocturis é uma plataforma de triagem e direcionamento. Não presta serviços jurídicos.</span>
+          <span>{t("© 2026 Nocturis · Projeto acadêmico (TCC) desenvolvido pela Aggrem · Fotos: Unsplash")}</span>
+          <span>{t("A Nocturis é uma plataforma de triagem e direcionamento. Não presta serviços jurídicos.")}</span>
         </div>
       </footer>
 
