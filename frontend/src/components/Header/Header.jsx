@@ -61,7 +61,10 @@ export function Header() {
       <div className="site-header__actions">
         {/* Acessibilidade sempre à vista no topo (pedido da banca, 07/12/2026), não só
             dentro das Configurações. */}
-        <BotaoAcessibilidade tom="escuro" className="site-header__a11y" />
+        {/* Nas Configurações as mesmas opções já estão na página, então o botão sairia repetido. */}
+        {location.pathname !== "/configuracoes" && (
+          <BotaoAcessibilidade tom="escuro" className="site-header__a11y" />
+        )}
 
         {!loading && (
           <>
